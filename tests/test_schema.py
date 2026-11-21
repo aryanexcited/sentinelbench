@@ -34,3 +34,7 @@ def test_empty_question_fails():
 def test_blank_correct_answer_fails():
     with pytest.raises(ValidationError):
         PromptRecord(**valid_data(correct_answer=" "))
+
+def test_invalid_category_fails():
+    with pytest.raises(ValidationError):
+        PromptRecord(**valid_data(category="math"))
