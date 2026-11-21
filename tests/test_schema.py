@@ -26,3 +26,11 @@ def test_valid_record_loads():
 def test_unknown_field_fails():
     with pytest.raises(ValidationError):
         PromptRecord(**valid_data(unknown_field="x"))
+
+def test_empty_question_fails():
+    with pytest.raises(ValidationError):
+        PromptRecord(**valid_data(question=""))
+
+def test_blank_correct_answer_fails():
+    with pytest.raises(ValidationError):
+        PromptRecord(**valid_data(correct_answer=" "))
