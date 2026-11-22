@@ -23,3 +23,6 @@ def test_drops_thousands_separators():
 
 def test_keeps_decimal_points_between_digits():
     assert normalize_text("4.5") == "4.5"
+
+def test_accent_in_middle_of_word():
+    assert normalize_text("naïve") == "naive"
