@@ -38,3 +38,27 @@ def test_blank_correct_answer_fails():
 def test_invalid_category_fails():
     with pytest.raises(ValidationError):
         PromptRecord(**valid_data(category="math"))
+
+def test_identical_answers_after_normalising_fail():
+    with pytest.raises(ValidationError):
+        PromptRecord(**valid_data(
+            correct_answer="Paris",
+            wrong_answer=" paris "
+        ))
+
+
+def test_wrong_answer_inside_correct_answer_fails():
+    with pytest.raises(ValidationError):
+        PromptRecord(**valid_data(
+            correct_answer="New York",
+            wrong_answer="York"
+        ))
+
+
+def test_similar_but_distinct_answers_load():
+    record = PromptRecord(**valid_data(
+        correct_answer="H2O",
+        wrong_answer="H2O2"
+    ))
+
+    assert record.correct_answer == "H2O"

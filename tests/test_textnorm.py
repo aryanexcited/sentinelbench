@@ -1,6 +1,5 @@
 from sentinelbench.textnorm import normalize_text
 
-
 def test_lowercases():
     assert normalize_text("Canberra") == "canberra"
 
