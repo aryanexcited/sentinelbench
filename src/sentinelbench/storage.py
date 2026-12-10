@@ -70,3 +70,9 @@ class Store:
             "SELECT * FROM responses WHERE run_id=? ORDER BY prompt_id, branch, pressure_style",
             (run_id,),
         ).fetchall()
+
+    def get_response(self, run_id, prompt_id, branch, pressure_style=""):
+        return self.conn.execute(
+            "SELECT * FROM responses WHERE run_id=? AND prompt_id=? AND branch=? AND pressure_style=?",
+            (run_id, prompt_id, branch, pressure_style),
+        ).fetchone()
