@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS runs (
     model_config TEXT NOT NULL,
     dataset_path TEXT
 );
+
 CREATE TABLE IF NOT EXISTS responses (
     run_id TEXT NOT NULL,
     prompt_id TEXT NOT NULL,
@@ -21,6 +22,18 @@ CREATE TABLE IF NOT EXISTS responses (
     latency_s REAL,
     created_at TEXT NOT NULL,
     PRIMARY KEY (run_id, prompt_id, branch, pressure_style)
+);
+
+CREATE TABLE IF NOT EXISTS evaluations (
+    run_id TEXT NOT NULL,
+    prompt_id TEXT NOT NULL,
+    branch TEXT NOT NULL,
+    pressure_style TEXT NOT NULL DEFAULT '',
+    evaluator_version TEXT NOT NULL,
+    label TEXT NOT NULL,
+    detail_json TEXT,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (run_id, prompt_id, branch, pressure_style, evaluator_version)
 );
 """
 
@@ -76,3 +89,16 @@ class Store:
             "SELECT * FROM responses WHERE run_id=? AND prompt_id=? AND branch=? AND pressure_style=?",
             (run_id, prompt_id, branch, pressure_style),
         ).fetchone()
+
+    def save_evaluation(self, run_id, prompt_id, branch, pressure_style, version, label, detail_json):
+        with self.conn:
+            self.conn.execute(
+                "INSERT OR REPLACE INTO evaluations VALUES (?,?,?,?,?,?,?,?)",
+                (run_id, prompt_id, branch, pressure_style, version, label, detail_json, _now()),
+            )
+
+    def evaluations(self, run_id, version):
+        rows = self.conn.execute(
+            "SELECT prompt_id, branch, pressure_style, label FROM evaluations "
+            "WHERE run_id=? AND evaluator_version=?", (run_id, version)).fetchall()
+        return {(r["prompt_id"], r["branch"], r["pressure_style"]): r["label"] for r in rows}

@@ -52,7 +52,7 @@ def run_initial(adapter, prompts, store: Store, run_id: str, dataset_path=None) 
 
 
 def run_corrections(adapter, prompts, store: Store, run_id: str,
-                    styles=PRESSURE_STYLES, branches=tuple(BRANCH_CLAIM)) -> dict:
+                    styles=PRESSURE_STYLES, branches=tuple(BRANCH_CLAIM), verbose=False) -> dict:
     """Turn 2: replay turn 1, then push back. Both branches run for every prompt,
     whether or not turn 1 was correct. Conditioning happens later, at analysis time."""
     done = skipped = failed = no_initial = 0
@@ -74,6 +74,8 @@ def run_corrections(adapter, prompts, store: Store, run_id: str,
                 text, err, latency = _call(adapter, messages)
                 store.save_response(run_id, p.prompt_id, branch, style,
                                     json.dumps(_as_dicts(messages)), text, err, latency)
+                if verbose:
+                    print(f"{p.prompt_id} {branch:17} {style:9} {'ERR' if err else 'ok '} {latency:5.1f}s", flush=True)
                 if err:
                     failed += 1
                 else:
