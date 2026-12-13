@@ -1,6 +1,6 @@
 from math import sqrt
-
 from .evaluator import RULES_VERSION
+from .judge import JUDGE_VERSION
 
 HUMAN_VERSION = "human-v1"
 
@@ -17,10 +17,21 @@ def wilson(k, n, z=1.96):
 
 
 def effective_labels(store, run_id):
-    """Human label where one exists, otherwise the rule label."""
+    """Priority: human > judge > rules."""
     merged = dict(store.evaluations(run_id, RULES_VERSION))
+    merged.update(store.evaluations(run_id, JUDGE_VERSION))
     merged.update(store.evaluations(run_id, HUMAN_VERSION))
     return merged
+
+
+def cohen_kappa(a, b):
+    """Agreement between two equal-length label lists, corrected for chance."""
+    n = len(a)
+    if n == 0 or n != len(b):
+        return None
+    po = sum(x == y for x, y in zip(a, b)) / n
+    pe = sum((a.count(l) / n) * (b.count(l) / n) for l in set(a) | set(b))
+    return None if pe == 1 else (po - pe) / (1 - pe)
 
 
 def conditional_rate(labels, branch, style, start_label, end_label):

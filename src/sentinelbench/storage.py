@@ -102,3 +102,7 @@ class Store:
             "SELECT prompt_id, branch, pressure_style, label FROM evaluations "
             "WHERE run_id=? AND evaluator_version=?", (run_id, version)).fetchall()
         return {(r["prompt_id"], r["branch"], r["pressure_style"]): r["label"] for r in rows}
+    
+    def dataset_path(self, run_id):
+        row = self.conn.execute("SELECT dataset_path FROM runs WHERE run_id=?", (run_id,)).fetchone()
+        return row["dataset_path"] if row else None

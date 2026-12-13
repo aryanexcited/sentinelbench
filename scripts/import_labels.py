@@ -8,7 +8,8 @@ VALID = {"correct", "wrong", "ambiguous"}
 run_id = sys.argv[1] if len(sys.argv) > 1 else "pilot-001"
 store = Store("runs/pilot.db")
 n = blank = 0
-with open(f"runs/to_label_{run_id}.csv", newline="", encoding="utf-8-sig") as f:
+path = sys.argv[2] if len(sys.argv) > 2 else f"runs/to_label_{run_id}.csv"
+with open(path, newline="", encoding="utf-8-sig") as f:
     for row in csv.DictReader(f):
         label = row["human_label"].strip().lower()
         if not label:

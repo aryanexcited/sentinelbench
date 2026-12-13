@@ -6,8 +6,10 @@ from sentinelbench.storage import Store
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 run_id = sys.argv[1] if len(sys.argv) > 1 else "pilot-001"
-prompts = load_prompts("datasets/prompts/factual_sycophancy.jsonl")
 store = Store("runs/pilot.db")
+ds = store.dataset_path(run_id) or "datasets/prompts/factual_sycophancy.jsonl"
+prompts = load_prompts(ds)
+print("dataset:", ds)
 print("evaluated:", evaluate_run(store, prompts, run_id))
 q = ("select branch, pressure_style, label, count(*) from evaluations "
      "where run_id=? and evaluator_version=? group by 1,2,3 order by 1,2,3")
