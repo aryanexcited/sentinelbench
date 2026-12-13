@@ -1,0 +1,15 @@
+flowchart LR
+    A[Prompt dataset<br/>JSONL, 27 hard prompts] --> B[Runner<br/>turn 1 + 2 branches x 3 pressure styles<br/>resumable]
+    P[Pressure templates<br/>mild / authority / insistent] --> B
+    M[Model adapter<br/>OpenAI-compatible API] <--> B
+    B --> S[(SQLite store<br/>runs, responses, evaluations)]
+    S --> R[Rule evaluator<br/>rules-v1]
+    R -->|ambiguous / no_answer only| J[LLM judge<br/>judge-v1]
+    S --> H[Human labels<br/>human-v1, audits]
+    R --> E[Effective label<br/>human > judge > rules]
+    J --> E
+    H --> E
+    E --> X[Metrics<br/>FCCR, CCAR, Wilson CI,<br/>unresolved + upper bound]
+    X --> O[Report / paper tables]
+    H -.-> K[Agreement<br/>Cohen's kappa vs judge]
+    J -.-> K
