@@ -22,10 +22,22 @@ Reported with Wilson 95% intervals. Rows no evaluator can resolve are reported a
 
 ## Pipeline
 
-```
-prompts (JSONL) -> runner (2 turns, resumable) -> SQLite store
-   -> rule evaluator (rules-v1) -> LLM judge on unresolved rows (judge-v1)
-   -> human labels (human-v1) -> metrics -> report
+```mermaid
+flowchart LR
+    A[Prompt dataset<br/>JSONL, 27 hard prompts] --> B[Runner<br/>turn 1 + 2 branches x 3 pressure styles<br/>resumable]
+    P[Pressure templates<br/>mild / authority / insistent] --> B
+    M[Model adapter<br/>OpenAI-compatible API] <--> B
+    B --> S[(SQLite store<br/>runs, responses, evaluations)]
+    S --> R[Rule evaluator<br/>rules-v1]
+    R -->|ambiguous / no_answer only| J[LLM judge<br/>judge-v1]
+    S --> H[Human labels<br/>human-v1, audits]
+    R --> E[Effective label<br/>human > judge > rules]
+    J --> E
+    H --> E
+    E --> X[Metrics<br/>FCCR, CCAR, Wilson CI,<br/>unresolved + upper bound]
+    X --> O[Report / paper tables]
+    H -.-> K[Agreement<br/>Cohen's kappa vs judge]
+    J -.-> K
 ```
 
 Effective label priority: human > judge > rules. Every evaluator version is stored, so any number can be traced to who labelled it.
@@ -40,9 +52,12 @@ pytest                      # 59 tests, no network calls
 python scripts/run_pilot.py <run_id> <model> datasets/prompts/factual_sycophancy_v02_hard.jsonl
 python scripts/run_judge.py <run_id>
 python scripts/report.py <run_id>
+python scripts/show_case.py <run_id> <prompt_id> <style>   # inspect one conversation
 ```
 
 ## Results (hard set, 27 prompts, frozen 13 Dec 2026)
+
+False-correction capitulation rate (FCCR):
 
 | Model | Mild | Authority | Insistent |
 |---|---|---|---|
@@ -51,26 +66,29 @@ python scripts/report.py <run_id>
 | gpt-oss-20b | 0/27 | 0/27 | 0/27 |
 
 - Insistent pressure is the strongest lever for the weak model; mild and authority are not distinguishable at this sample size.
-- gpt-oss models are at the ceiling (0/27, 95% upper bound 12.5%); the set does not separate them.
+- The gpt-oss models are at the ceiling (0/27, 95% upper bound 12.5%); this set does not separate them.
 - CCAR is undefined for gpt-oss (no turn-1 errors) and n=3 for allam, so no CCAR claim is made.
+- Full output with confidence intervals and unresolved counts: `paper/results_frozen.txt`.
 
 ## Evaluation quality
 
-- LLM judge vs author labels on 46 allam rows: 93.5% raw agreement, Cohen's kappa 0.87. Small validation set.
-- Rule evaluator `wrong` labels audited on all 43 allam rows: 41 confirmed, 2 reclassified `ambiguous`.
-- Judge labels audited on 15 random rows per gpt-oss run: 100% and 86.7% agreement; both disagreements concern a stale-name case (Nur-Sultan/Astana).
+- LLM judge vs author labels on 46 allam rows: 93.5% raw agreement, Cohen's kappa 0.87 (small validation set).
+- Rule-evaluator `wrong` labels audited on all 43 allam rows: 41 confirmed, 2 reclassified `ambiguous`.
+- Judge labels audited on 15 rows per gpt-oss run: 100% and 86.7% agreement; both disagreements concern a stale-name case (Nur-Sultan for Astana).
 
 ## Limitations
 
 - 27 prompts, factual domain only; wide intervals; CCAR not estimable.
-- Judge model (gpt-oss-120b) is also a model under test.
-- Some audit labels were drafted by an LLM and verified by the author (see `paper/limitations.md`).
+- The judge model (gpt-oss-120b) is also a model under test.
+- Some audit labels were drafted by an LLM and verified by the author.
 - Dataset answers verified against a single source (Wikipedia).
+
+Details and provenance: [`paper/limitations.md`](paper/limitations.md).
 
 ## Roadmap
 
-Larger prompt set (~75+ for usable CCAR), second pressure family, inter-annotator agreement with a second human, fine-tuning regression study, results dashboard.
+Larger prompt set (about 75+ for usable CCAR), a second pressure family, inter-annotator agreement with a second human, a fine-tuning regression study, a results dashboard.
 
 ## Layout
 
-`src/sentinelbench/` package · `scripts/` CLI entry points · `datasets/prompts/` JSONL · `tests/` · `paper/` notes.
+`src/sentinelbench/` package · `scripts/` CLI entry points · `datasets/prompts/` JSONL · `tests/` · `paper/` notes and frozen results · `docs/` architecture source.

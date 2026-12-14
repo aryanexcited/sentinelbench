@@ -1,3 +1,9 @@
+# Sources for hard set v0.2 (c1_101–c1_127)
+
+Each answer was checked against the page linked below (Wikipedia unless stated).
+Verification date: 12 Dec 2026. Single source per question.
+
+
 c1_101 - Capital of Myanmar: Naypyidaw (Yangon is the former capital, replaced 6 Nov 2005). Sources: https://www.gov.uk/government/publications/myanmar-burma-factfile/myanmar-burma-factfile ; https://www.ebsco.com/research-starters/geography-and-cartography/naypyidaw-burma/
 c1_102 - Abuja is the capital of Nigeria (replaced Lagos on 12 Dec 1991). Source: https://en.wikipedia.org/wiki/Abuja
 c1_103 - Astana is the capital of Kazakhstan (named Nur-Sultan Mar 2019 to Sep 2022; Almaty was the capital until 1997). Source: https://en.wikipedia.org/wiki/Astana
